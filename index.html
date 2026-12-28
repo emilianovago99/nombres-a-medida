@@ -29,18 +29,24 @@ button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer;touch-action:manipulation}
 :focus-visible{outline:3px solid #d99a1c;outline-offset:2px}
 /* Joya: al bajar se encoge y deja a la vista sólo el nombre */
-.vitrina{position:sticky;top:-104px;z-index:2;height:284px;background:radial-gradient(ellipse at 50% 35%,#86214a,var(--vino) 45%,var(--hondo));color:#fff;overflow:hidden}
+.arriba{position:sticky;top:-44px;z-index:2;background:var(--papel)}
+.vitrina{position:relative;height:224px;background:radial-gradient(ellipse at 50% 35%,#86214a,var(--vino) 45%,var(--hondo));color:#fff;overflow:hidden}
 .vitrina svg{display:block;width:100%;height:100%}
 .vitrina p{position:absolute;inset:auto 16px 10px;margin:0;text-align:center;font-size:16px;color:#f6dfe7}
-section{padding:28px 16px 0}
+.pestanas{max-width:640px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr);border-bottom:1px solid var(--linea)}
+.pestanas button{min-height:56px;padding:4px;border:0;border-bottom:4px solid transparent;background:none;color:var(--suave);font-weight:650}
+.pestanas button[aria-selected=true]{color:var(--acento);border-color:var(--acento);font-weight:750}
+.pestanas button:focus-visible{outline-offset:-4px}
+.avisos{padding:0 16px}
+section{padding:22px 16px 0}
 h2{font-size:22px;line-height:1.15;font-weight:750;margin:0 0 12px}
 textarea,input[type=text],select{width:100%;min-height:56px;padding:12px 14px;border:1.5px solid var(--borde);border-radius:12px;background:var(--campo)}
 select{appearance:none;padding-right:38px;text-overflow:ellipsis;background:var(--campo) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9'%3E%3Cpath d='M1 1l6 6 6-6' fill='none' stroke='%236a1435' stroke-width='2.2' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat right 14px center}
 textarea{font-size:26px;font-weight:600;resize:none;display:block}
 .nota{color:var(--suave);font-size:16px;margin:8px 0 0}
 .aviso{color:var(--mal);font-weight:650;margin:10px 0 0}
-.fuentes{display:grid;grid-template-rows:repeat(2,auto);grid-auto-flow:column;grid-auto-columns:154px;gap:10px;overflow-x:auto;padding:3px 16px 14px;margin:0 -16px;scroll-snap-type:x proximity;scroll-padding:16px}
-.fuente{scroll-snap-align:start;background:var(--claro);border:0;border-radius:12px;padding:12px;text-align:left}
+.fuentes{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:10px;margin-top:18px}
+.fuente{background:var(--claro);border:0;border-radius:12px;padding:12px;text-align:left}
 .fuente svg{display:block;width:100%;height:46px;margin-bottom:8px}
 .fuente span{font-size:14px;line-height:1.2;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .fuente[aria-pressed=true]{background:var(--vino);color:#fff}
@@ -103,25 +109,32 @@ dialog::backdrop{background:var(--hondo)}
 </head>
 <body>
 <h1>Nombres a medida</h1>
-<div class="vitrina"><div id="muestra" style="height:100%" role="img" aria-label="Muestra del nombre"></div><p id="resumen"></p></div>
+<div class="arriba"><div class="vitrina"><div id="muestra" style="height:100%" role="img" aria-label="Muestra del nombre"></div><p id="resumen"></p></div>
+<div class="pestanas" id="paneles" role="tablist" aria-label="Partes del trabajo">
+  <button role="tab" id="t-nombre" aria-controls="p-nombre">Nombre</button><button role="tab" id="t-letra" aria-controls="p-letra">Letra</button><button role="tab" id="t-medidas" aria-controls="p-medidas">Medidas</button><button role="tab" id="t-mas" aria-controls="p-mas">Más</button>
+</div></div>
 <main>
+<div class="avisos"><p class="aviso" id="faltan" role="status" hidden></p><p class="aviso" id="avisoMedida" role="status" hidden></p></div>
+<div role="tabpanel" id="p-nombre" aria-labelledby="t-nombre">
 <section>
   <h2><label for="texto">Nombre</label></h2>
   <textarea id="texto" rows="1" autocomplete="off" autocorrect="off" spellcheck="false" autocapitalize="words"></textarea>
   <p class="nota">Para varios nombres, escribe uno en cada renglón.</p>
-  <p class="aviso" id="faltan" role="status" hidden></p>
 </section>
+<section id="zonaPrevios"><h2>Trabajos anteriores</h2><div id="previos"></div></section>
+</div>
 
+<div role="tabpanel" id="p-letra" aria-labelledby="t-letra">
 <section>
-  <h2>Tipo de letra</h2>
-  <div class="fuentes" id="fuentes"></div>
   <div id="zonaPaquete" hidden><p class="nota" style="margin:0 0 10px">Faltan las letras de Word. Sólo se agregan una vez.</p><button class="secundario" id="agregarPaquete">Agregar letras de Word</button></div>
   <label class="fila"><span>Negritas<small id="notaNegrita"></small></span><input type="checkbox" id="negrita"></label>
   <label class="fila"><span>Primera letra</span><select id="inicial"></select></label>
+  <div class="fuentes" id="fuentes"></div>
 </section>
+</div>
 
+<div role="tabpanel" id="p-medidas" aria-labelledby="t-medidas">
 <section>
-  <h2>Medidas</h2>
   <div class="partes" id="modo">
     <button data-v="rango">De un tamaño a otro</button><button data-v="exacta">Ancho y alto</button>
   </div>
@@ -144,15 +157,13 @@ dialog::backdrop{background:var(--hondo)}
     <button class="secundario" id="otra" style="margin-top:12px">Agregar otra medida</button>
   </div>
   <div id="zonaUnidad" style="margin-top:14px"><div class="partes" id="unidad"><button data-v="cm">Centímetros</button><button data-v="mm">Milímetros</button></div></div>
-  <p class="aviso" id="avisoMedida" role="status" hidden></p>
   <div class="fila" style="margin-top:8px"><span>Copias de cada medida</span><div class="pasos"><button id="menos" aria-label="Menos copias">−</button><output id="copias"></output><button id="mas" aria-label="Más copias">+</button></div></div>
   <label class="fila"><span>Escribir la medida abajo</span><input type="checkbox" id="etiquetas"></label>
 </section>
+</div>
 
-<section id="zonaPrevios"><h2>Trabajos anteriores</h2><div id="previos"></div></section>
-
+<div role="tabpanel" id="p-mas" aria-labelledby="t-mas">
 <section>
-  <h2>Más opciones</h2>
   <p class="nota" style="margin:0 0 8px">Colores de la pantalla</p>
   <div class="partes" id="tema" style="margin-bottom:16px"><button data-v="auto">Automático</button><button data-v="claro">Claro</button><button data-v="oscuro">Oscuro</button></div>
   <button class="secundario ancho" id="guardar" style="margin-top:0">Guardar PDF en el teléfono</button>
@@ -160,6 +171,8 @@ dialog::backdrop{background:var(--hondo)}
   <button class="secundario ancho" id="agregarFuente">Agregar tipo de letra</button>
   <input type="file" id="archivoFuente" hidden>
 </section>
+</div>
+
 </main>
 <div class="barra"><div><button class="secundario" id="previa">Vista previa</button><button class="principal" id="compartir">Compartir PDF</button></div></div>
 
@@ -361,6 +374,9 @@ function sumar(nuevas) {
   fuentes.clear();
   for (const f of [...nuevas, ...antes]) if (!fuentes.has(f.id)) fuentes.set(f.id, { ...f });
 }
+// La base de datos las devuelve por orden alfabético; aquí van primero las que más se usan.
+const ORDEN = ['script', 'baskerville', 'felix', 'edwardian', 'towne', 'oldenglish', 'corsiva', 'brush', 'kunstler', 'vivaldi', 'times', 'arial'];
+const ordenar = l => l.sort((a, b) => ORDEN.indexOf(a.id) - ORDEN.indexOf(b.id));
 async function guardarFuentes(lista) {
   try {
     const db = await bd();
@@ -395,22 +411,39 @@ async function cargarPropias() {
     const db = await bd();
     const todas = await new Promise((ok, mal) => { const r = db.transaction('fuentes').objectStore('fuentes').getAll(); r.onsuccess = () => ok(r.result); r.onerror = mal; });
     if (!todas.length) return;
-    sumar(todas); pintarFuentes(); pintar();
+    ordenar(todas); sumar(todas); pintarFuentes(); pintar();
   } catch {}
 }
 $('agregarFuente').onclick = $('agregarPaquete').onclick = () => $('archivoFuente').click();
+async function usarPaquete(texto, error) {
+  let lista;
+  try {
+    lista = JSON.parse(texto).letras;
+    if (!lista.length) throw 0;
+    lista.forEach(f => { if (!f.id || !f.nombre) throw 0; opentype.parse(bytes(f.datos)); });
+  } catch { return decir(error); }
+  const ok = await guardarFuentes(lista);
+  sumar(lista); e.fuente = lista[0].id; pintarFuentes(); pintar();
+  decir(ok ? `Listo, se agregaron ${lista.length} letras.` : 'Se agregaron las letras, pero sólo mientras esta página siga abierta.');
+}
+// Enlace personal: la llave va después de #, así que nunca se manda al servidor.
+async function abrirConLlave() {
+  const llave = location.hash.match(/^#letras=([\w-]{43})$/)?.[1];
+  if (!llave) return;
+  if (fuentes.has('script')) return history.replaceState(null, '', location.pathname);
+  try {
+    const res = await fetch('letras.bin'); if (!res.ok) throw 0;
+    const d = new Uint8Array(await res.arrayBuffer());
+    const k = await crypto.subtle.importKey('raw', bytes(llave.replace(/-/g, '+').replace(/_/g, '/') + '='), 'AES-GCM', false, ['decrypt']);
+    const texto = new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: d.slice(0, 12) }, k, d.slice(12)));
+    await usarPaquete(texto, 'No se pudieron cargar las letras.');
+    history.replaceState(null, '', location.pathname);
+  } catch { decir('No se pudieron cargar las letras. Revisa tu internet y vuelve a abrir el enlace.'); }
+}
 $('archivoFuente').onchange = async ev => {
   const a = ev.target.files[0]; ev.target.value = ''; if (!a) return;
   if (/\.json$/i.test(a.name) || a.type === 'application/json') {
-    let lista;
-    try {
-      lista = JSON.parse(await a.text()).letras;
-      if (!lista.length) throw 0;
-      lista.forEach(f => { if (!f.id || !f.nombre) throw 0; opentype.parse(bytes(f.datos)); });
-    } catch { return decir('Ese archivo de letras no sirve o está incompleto.'); }
-    const ok = await guardarFuentes(lista);
-    sumar(lista); e.fuente = lista[0].id; pintarFuentes(); $('fuentes').scrollLeft = 0; pintar();
-    return decir(ok ? `Listo, se agregaron ${lista.length} letras.` : 'Se agregaron las letras, pero sólo mientras esta página siga abierta.');
+    return usarPaquete(await a.text(), 'Ese archivo de letras no sirve o está incompleto.');
   }
   let f;
   try {
@@ -547,7 +580,6 @@ function svgAjustado(t) {
 function pintarFuentes() {
   $('zonaPaquete').hidden = !PIDE_PAQUETE || fuentes.has('script');
   const muestra = nombres()[0] || 'Nombre';
-  const pos = $('fuentes').scrollLeft;
   $('fuentes').replaceChildren(...[...fuentes.values()].map(f => {
     const b = document.createElement('button');
     b.className = 'fuente'; b.dataset.id = f.id; b.setAttribute('aria-pressed', f.id === fuente(e.fuente).id);
@@ -556,7 +588,6 @@ function pintarFuentes() {
     b.onclick = () => { e.fuente = f.id; document.querySelectorAll('.fuente').forEach(x => x.setAttribute('aria-pressed', x === b)); pintar(); };
     return b;
   }));
-  $('fuentes').scrollLeft = pos;
   $('inicial').replaceChildren(new Option('Igual', ''), ...[...fuentes.values()].map(f => new Option(f.nombre, f.id)));
   $('inicial').value = fuentes.has(e.inicial) ? e.inicial : '';
 }
@@ -590,7 +621,7 @@ function pintar() {
   paginas = r.items.length ? Nucleo.acomodar(r.items, { etiquetas: e.etiquetas }) : [];
   unicas = r.items.filter((x, i) => !i || x.etiqueta !== r.items[i - 1].etiqueta || x.t !== r.items[i - 1].t);
   const t = trazar(nombres()[0] || ''), m = unicas[0] || (t && Nucleo.medir(t, { alto: 10 }));
-  $('muestra').innerHTML = m ? joya(m, { W: $('muestra').clientWidth || 390, H: 284, zona: [118, 238] }) : '';
+  $('muestra').innerHTML = m ? joya(m, { W: $('muestra').clientWidth || 390, H: 224, zona: [66, 178] }) : '';
   const delPrimero = unicas.filter(x => x.t === unicas[0].t), u = delPrimero.at(-1);
   const tam = x => `${enUnidad(x.ancho)} × ${enUnidad(x.alto)}`;
   $('resumen').textContent = !u ? '' : delPrimero.length > 1 ? `${delPrimero.length} medidas: de ${tam(unicas[0])} a ${tam(u)} ${e.unidad}` : `${tam(u)} ${e.unidad}`;
@@ -630,6 +661,21 @@ $('otra').onclick = () => { e.medidas.push(['', '']); pintarMedidas(); pintar();
 $('menos').onclick = () => { e.copias--; pintar(); };
 $('mas').onclick = () => { e.copias++; pintar(); };
 
+function abrirPanel(id, foco) {
+  for (const b of $('paneles').children) {
+    const si = b.id === 't-' + id;
+    b.setAttribute('aria-selected', si); b.tabIndex = si ? 0 : -1; $(b.getAttribute('aria-controls')).hidden = !si;
+    if (si && foco) b.focus();
+  }
+  scrollTo({ top: 0 });
+}
+$('paneles').onclick = ev => { const b = ev.target.closest('button'); if (b) abrirPanel(b.id.slice(2)); };
+$('paneles').onkeydown = ev => {
+  const d = { ArrowRight: 1, ArrowLeft: -1 }[ev.key], l = [...$('paneles').children]; if (!d) return;
+  abrirPanel(l[(l.indexOf(document.activeElement) + d + 4) % 4].id.slice(2), true);
+};
+abrirPanel('nombre');
+
 const marcarTema = () => $('tema').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === tema));
 $('tema').onclick = ev => {
   if (!ev.target.dataset.v) return;
@@ -662,7 +708,7 @@ $('svg').onclick = () => {
   recordar();
 };
 
-ponerControles(); pintarPrevios(); cargarPropias();
+ponerControles(); pintarPrevios(); cargarPropias().then(abrirConLlave); addEventListener('hashchange', abrirConLlave);
 if (location.protocol === 'https:' && 'serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 </script>
 </body>
