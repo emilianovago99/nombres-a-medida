@@ -431,6 +431,7 @@ async function abrirConLlave() {
   const llave = location.hash.match(/^#letras=([\w-]{43})$/)?.[1];
   if (!llave) return;
   if (fuentes.has('script')) return history.replaceState(null, '', location.pathname);
+  decir('Cargando las letras de Word…', 60000);
   try {
     const res = await fetch('letras.bin'); if (!res.ok) throw 0;
     const d = new Uint8Array(await res.arrayBuffer());
@@ -638,8 +639,8 @@ function pintarPrevios() {
   }));
 }
 let reloj;
-function decir(t) { // popover: se ve también encima de la vista previa
-  const m = $('mensaje'); m.textContent = t; m.hidePopover?.(); m.showPopover?.(); clearTimeout(reloj); reloj = setTimeout(() => m.hidePopover?.(), 5000);
+function decir(t, ms = 5000) { // popover: se ve también encima de la vista previa
+  const m = $('mensaje'); m.textContent = t; m.hidePopover?.(); m.showPopover?.(); clearTimeout(reloj); reloj = setTimeout(() => m.hidePopover?.(), ms);
 }
 
 // ---------- Entradas ----------
